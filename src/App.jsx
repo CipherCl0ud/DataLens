@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import Landing from './components/Landing';
 import Sidebar from './components/Sidebar';
 import DashboardHeader from './components/DashboardHeader';
 import KpiRow from './components/KpiRow';
@@ -20,8 +19,55 @@ import { parseFile } from './utils/parseFile';
 import { classify, valueCounts } from './utils/colTypes';
 import { getTheme, PALETTE } from './theme';
 
+// Your transition components
+import Landing from './components/Landing';
+import WarpTransition from './components/WarpTransition';
+import UploadPage from './components/UploadPage';
+
+// ==========================================
+// 1. THE MAIN APP (HANDLES THE ROUTING)
+// ==========================================
 export default function App() {
-  const [file, setFile] = useState(null);
+  const [currentView, setCurrentView] = useState('landing');
+  const [uploadedFile, setUploadedFile] = useState(null);
+
+  const handleStartVisualizing = () => {
+    setCurrentView('transitioning');
+    setTimeout(() => setCurrentView('upload'), 1200);
+  };
+
+  const handleDataUploaded = (e) => {
+    // Extract the file whether they dragged it or clicked to upload
+    let file = null;
+    if (e.dataTransfer && e.dataTransfer.files.length > 0) {
+      file = e.dataTransfer.files[0];
+    } else if (e.target && e.target.files.length > 0) {
+      file = e.target.files[0];
+    }
+
+    if (file) {
+      setUploadedFile(file);
+      setCurrentView('dashboard');
+    }
+  };
+
+  return (
+    <>
+      {currentView === 'landing' && <Landing onStart={handleStartVisualizing} />}
+      {currentView === 'transitioning' && <WarpTransition />}
+      {currentView === 'upload' && <UploadPage onUpload={handleDataUploaded} />}
+      
+      {/* We pass the uploaded file directly into the DashboardWrapper */}
+      {currentView === 'dashboard' && <DashboardWrapper initialFile={uploadedFile} />}
+    </>
+  );
+}
+
+// ==========================================
+// 2. DASHBOARD WRAPPER (HANDLES FILE PARSING)
+// ==========================================
+function DashboardWrapper({ initialFile }) {
+  const [file, setFile] = useState(initialFile || null);
   const [parsed, setParsed] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -33,6 +79,13 @@ export default function App() {
   const [chartHeight, setChartHeight] = useState(440);
 
   const theme = useMemo(() => getTheme(isDark), [isDark]);
+
+  // Automatically process the file when it arrives from the UploadPage
+  useEffect(() => {
+    if (initialFile) {
+      handleFile(initialFile);
+    }
+  }, [initialFile]);
 
   // CSS variables for theming
   useEffect(() => {
@@ -47,7 +100,7 @@ export default function App() {
     r.style.setProperty('--sbarbg', theme.SBARBG);
     r.style.setProperty('--accent', theme.ACCENT);
     r.style.setProperty('--accent2', theme.ACCENT2);
-    r.style.setProperty('--shadow', theme.SHADOW); // ADD THIS LINE
+    r.style.setProperty('--shadow', theme.SHADOW); 
     document.body.style.background = theme.BG;
     document.body.style.color = theme.FG;
   }, [theme]);
@@ -81,6 +134,9 @@ export default function App() {
   />;
 }
 
+// ==========================================
+// 3. MAIN DASHBOARD UI (RENDERS CHARTS)
+// ==========================================
 function Dashboard({ parsed, theme, isDark, setIsDark, headerRow, setHeaderRow, search, setSearch, filters, setFilters, chartHeight, setChartHeight, onReset }) {
   const { columns, rows } = parsed;
   const typeMap = useMemo(() => classify(columns, rows), [columns, rows]);
@@ -141,7 +197,7 @@ function Dashboard({ parsed, theme, isDark, setIsDark, headerRow, setHeaderRow, 
   }, [filtered, primaryCat]);
 
   return (
-    <div className="app">
+    <div className={`app ${isDark ? 'dark-mode' : 'light-mode'}`}>
       {/* 🌌 Dynamic Space Background */}
       <div className="space-background">
         <div className="stars"></div>

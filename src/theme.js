@@ -26,14 +26,14 @@ export function getTheme(isDark) {
   return {
     isDark: false,
     BG: "#f4f7fa", 
-    BG2: "rgba(255, 255, 255, 0.6)", // Translucent glass card
+    BG2: "rgba(255, 255, 255, 0.25)", // <-- Increased transparency (was 0.6)
     BG3: "#f8f9fb", 
-    BORDER: "rgba(0, 0, 0, 0.04)",
+    BORDER: "rgba(0, 0, 0, 0.08)",    // <-- Slightly darker border to keep card edges visible
     FG: "#111827", 
     FG2: "#6b7280", 
     FG3: "#9ca3af", 
     GRID: "rgba(0, 0, 0, 0.04)",
-    SBARBG: "rgba(255, 255, 255, 0.5)", // Translucent sidebar
+    SBARBG: "rgba(255, 255, 255, 0.2)", // <-- Increased transparency (was 0.5)
     ACCENT: "#118ab2", 
     ACCENT2: "#fca311", 
     SHADOW: "0 10px 40px rgba(0, 0, 0, 0.04), 0 2px 10px rgba(0, 0, 0, 0.01)",

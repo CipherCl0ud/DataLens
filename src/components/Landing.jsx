@@ -1,19 +1,17 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 
-export default function Landing({ onFile, loading, error }) {
-  const fileRef = useRef();
-  const [drag, setDrag] = useState(false);
+export default function Landing({ onStart }) {
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isWarping, setIsWarping] = useState(false); // NEW: State to trigger the animation
 
-  // File Upload Logic
-  function pick() { fileRef.current?.click(); }
-  function onChange(e) { const f = e.target.files?.[0]; if (f) onFile(f); }
-  function onDrop(e) {
-    e.preventDefault(); setDrag(false);
-    const f = e.dataTransfer.files?.[0]; if (f) onFile(f);
-  }
+  // NEW: The function that handles the click and delay
+  const handleWarp = () => {
+    setIsWarping(true); // Triggers the CSS animation
+    setTimeout(() => {
+      onStart(); // Tells App.jsx to change the page after 1.2s
+    }, 1200); 
+  };
 
-  // Handle Scroll Progress & Reveal Animations
   useEffect(() => {
     const handleScroll = () => {
       const scrolled = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
@@ -35,7 +33,6 @@ export default function Landing({ onFile, loading, error }) {
     };
   }, []);
 
-  // Generate Cube Dots
   const renderCubeFace = (className) => {
     const dots = [];
     for (let i = 0; i < 25; i++) {
@@ -48,11 +45,11 @@ export default function Landing({ onFile, loading, error }) {
     return <div className={`cube-face ${className}`}>{dots}</div>;
   };
 
-  // Generate 3D Bars for Demo
   const heights = [40, 75, 55, 90, 65, 110, 85, 130, 100, 150, 120, 95, 70];
 
   return (
-    <div className="landing-wrapper">
+    // We add a 'warping' class to the main wrapper when the button is clicked
+    <div className={`landing-wrapper ${isWarping ? 'warping' : ''}`}>
       <div className="progress" style={{ width: `${scrollProgress}%` }}></div>
 
       <nav className="landing-nav">
@@ -65,22 +62,22 @@ export default function Landing({ onFile, loading, error }) {
           <a href="#how">How it works</a>
           <a href="#demo">Demo</a>
         </div>
-        <button className="btn" onClick={pick}>Get Started</button>
+        <button className="btn" onClick={handleWarp}>Get Started</button>
       </nav>
 
-      {/* HERO */}
       <section className="hero" id="hero">
         <div className="container">
           <div className="badge reveal">✨ <span>New</span> · Now supporting 1M+ row datasets</div>
           <h1 className="reveal">See your data in <span className="grad">three dimensions</span></h1>
           <p className="reveal">DataLens transforms your spreadsheets into stunning interactive 3D visualizations. Drop in any Excel or CSV file — discover patterns you never knew existed.</p>
           <div className="hero-actions reveal">
-            <button className="btn" onClick={pick}>Start Visualizing — Free</button>
+            <button className="btn" onClick={handleWarp}>Start Visualizing — Free</button>
             <a href="#demo" className="btn btn-secondary">Watch Demo</a>
           </div>
           
           <div className="hero-visual reveal">
-            <div className="cube-scene">
+            {/* We apply the 'warp-active' class directly to your dotted cube */}
+            <div className={`cube-scene ${isWarping ? 'warp-active' : ''}`}>
               {renderCubeFace('front')}
               {renderCubeFace('back')}
               {renderCubeFace('right')}
@@ -92,7 +89,7 @@ export default function Landing({ onFile, loading, error }) {
         </div>
       </section>
 
-      {/* UPLOAD SECTION */}
+      {/* The rest of your Landing Page content remains exactly the same below... */}
       <section id="upload">
         <div className="container">
           <div className="upload-grid">
@@ -108,28 +105,22 @@ export default function Landing({ onFile, loading, error }) {
             </div>
             
             <div 
-              className={`upload-zone reveal ${drag ? 'drag' : ''}`} 
-              onClick={pick}
-              onDragOver={e => { e.preventDefault(); setDrag(true); }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={onDrop}
+              className="upload-zone reveal" 
+              onClick={handleWarp}
+              style={{ cursor: 'pointer' }}
             >
               <div className="upload-icon">📊</div>
-              <h3>Drag & drop your file</h3>
-              <p>or click to browse</p>
+              <h3>Click to begin</h3>
+              <p>Launch the Data Initialization Engine</p>
               <div className="file-types" style={{ justifyContent: 'center' }}>
                 <span className="file-tag">Excel</span>
                 <span className="file-tag">CSV</span>
               </div>
-              <input ref={fileRef} type="file" accept=".csv,.xlsx,.xls" style={{ display: 'none' }} onChange={onChange} />
-              {loading && <p style={{ marginTop: 15, color: 'var(--accent-3)' }}>Reading file…</p>}
-              {error && <p style={{ marginTop: 15, color: '#ef233c' }}>❌ {error}</p>}
             </div>
           </div>
         </div>
       </section>
 
-      {/* FEATURES */}
       <section id="features">
         <div className="container">
           <div className="reveal">
@@ -156,7 +147,6 @@ export default function Landing({ onFile, loading, error }) {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
       <section id="how">
         <div className="container">
           <div className="reveal">
@@ -181,7 +171,6 @@ export default function Landing({ onFile, loading, error }) {
         </div>
       </section>
 
-      {/* DEMO */}
       <section id="demo">
         <div className="container">
           <div className="reveal" style={{ textAlign: 'center' }}>
@@ -199,14 +188,13 @@ export default function Landing({ onFile, loading, error }) {
         </div>
       </section>
 
-      {/* CTA */}
       <section className="cta" id="cta">
         <div className="container">
           <div className="cta-box reveal">
             <h2>Ready to see your data <span className="grad">differently?</span></h2>
             <p>Join thousands of analysts, researchers, and curious minds turning flat spreadsheets into stunning 3D insights.</p>
             <div className="hero-actions">
-              <button className="btn" onClick={pick}>Start Free — No Credit Card</button>
+              <button className="btn" onClick={handleWarp}>Start Free — No Credit Card</button>
             </div>
           </div>
         </div>
